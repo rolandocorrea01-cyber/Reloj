@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Reloj de mesa</title>
+<meta name="claude:search" content="Reloj de mesa a pantalla completa para un teléfono viejo puesto en horizontal, parecido al modo StandBy del iPhone. Muestra la hora en dígitos grandes, los segundos y la fecha en español. Tocar la pantalla cambia el color, incluido un modo noche rojo tenue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#f4f4f2;--dim:#8a8a86;--acc:#ffb400}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,-apple-system,Helvetica,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.rojo{--ink:#ff2a1a;--dim:#7a1810;--acc:#ff2a1a}
+body.rojo #app{opacity:.55}
+body.ambar{--ink:#ffb400;--dim:#8a6200;--acc:#fff}
+body.verde{--ink:#3cff8a;--dim:#1c7a42;--acc:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:transform 2s ease}
+#hora{display:flex;align-items:flex-start;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:.9;font-size:26vw}
+#hm .sep{animation:parp 2s steps(1) infinite}
+@keyframes parp{50%{opacity:.25}}
+#lado{display:flex;flex-direction:column;justify-content:space-between;margin-left:.06em;padding:.06em 0;font-size:.2em;letter-spacing:0;height:.8em}
+#ampm{font-weight:600;color:var(--acc)}
+#seg{font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+#fecha{margin-top:4vh;font-size:5vw;font-weight:600;color:var(--dim);text-transform:capitalize}
+#aviso{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;color:var(--dim);font-size:15px;padding:0 16px}
+@media (orientation:landscape){#hora{font-size:27vw}#fecha{font-size:3.6vw;margin-top:3vh}#aviso{display:none}}
+@media (orientation:portrait){#hora{font-size:24vw}}
+</style>
+<div id="app">
+  <div id="hora"><span id="hm">--<span class="sep">:</span>--</span><span id="lado"><span id="ampm"></span><span id="seg"></span></span></div>
+  <div id="fecha"></div>
+</div>
+<p id="aviso">Gira el teléfono para verlo grande · Toca para cambiar el color · Mantén presionado para 12/24 h</p>
+<script>
+{
+  const temas=['','ambar','verde','rojo'];
+  const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  let t=0,h24=false;
+  try{t=+localStorage.getItem('reloj_tema')||0;h24=localStorage.getItem('reloj_24')==='1'}catch(e){}
+  const $=id=>document.getElementById(id);
+  const p2=n=>(n<10?'0':'')+n;
+  function aplicarTema(){document.body.className=temas[t%temas.length]}
+  function tick(){
+    const d=new Date();
+    let h=d.getHours();const m=d.getMinutes(),s=d.getSeconds();
+    let ap='';
+    if(!h24){ap=h<12?'a. m.':'p. m.';h=h%12||12}
+    $('hm').innerHTML=(h24?p2(h):h)+'<span class="sep">:</span>'+p2(m);
+    $('ampm').textContent=ap;
+    $('seg').textContent=p2(s);
+    $('fecha').textContent=dias[d.getDay()]+', '+d.getDate()+' de '+meses[d.getMonth()];
+    setTimeout(tick,1000-d.getMilliseconds()+5);
+  }
+  // Desplazamiento leve cada minuto para no marcar la pantalla
+  setInterval(()=>{const x=Math.round(Math.random()*16-8),y=Math.round(Math.random()*12-6);$('app').style.transform='translate('+x+'px,'+y+'px)'},60000);
+  let pulsado=null,largo=false;
+  document.addEventListener('touchstart',()=>{largo=false;pulsado=setTimeout(()=>{largo=true;h24=!h24;try{localStorage.setItem('reloj_24',h24?'1':'0')}catch(e){}},600)},{passive:true});
+  document.addEventListener('touchend',()=>clearTimeout(pulsado));
+  document.addEventListener('click',()=>{if(largo){largo=false;return}t=(t+1)%temas.length;aplicarTema();try{localStorage.setItem('reloj_tema',t)}catch(e){}});
+  aplicarTema();tick();
+}
+</script>
+</body>
+</html>
