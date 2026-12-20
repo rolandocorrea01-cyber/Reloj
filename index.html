@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <title>Reloj de mesa</title>
-<meta name="claude:search" content="Reloj de mesa a pantalla completa para un teléfono viejo puesto en horizontal, parecido al modo StandBy del iPhone. Muestra la hora en dígitos grandes, los segundos y la fecha en español, con una frase motivacional de ciclismo, trabajo y familia que cambia cada día a las 6 a. m. Tocar la pantalla cambia el color, incluido un modo noche rojo tenue.">
+<meta name="claude:search" content="Reloj de mesa a pantalla completa para un teléfono viejo puesto en horizontal, parecido al modo StandBy del iPhone. Muestra la hora en dígitos grandes, los segundos y la fecha en español, con una frase motivacional de ciclismo, trabajo y familia y una cita del Evangelio que cambian cada día a las 6 a. m. Tocar la pantalla cambia el color, incluido un modo noche rojo tenue.">
 <style>
 :root{color-scheme:dark;--bg:#000;--ink:#f4f4f2;--dim:#8a8a86;--acc:#ffb400}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -31,14 +31,17 @@ body.verde{--ink:#3cff8a;--dim:#1c7a42;--acc:#fff}
 #seg{font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
 #fecha{margin-top:4vh;font-size:5vw;font-weight:600;color:var(--dim)}
 #frase{margin:3vh auto 0;max-width:80vw;text-align:center;font-size:4.2vw;font-weight:600;line-height:1.3;color:var(--ink);opacity:.85;text-wrap:balance}
+#cita{margin:2vh auto 0;max-width:80vw;text-align:center;font-size:3.6vw;font-style:italic;line-height:1.3;color:var(--dim)}
+#cita b{font-style:normal;font-weight:600;white-space:nowrap}
 #aviso{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;color:var(--dim);font-size:15px;padding:0 16px}
-@media (orientation:landscape){#hora{font-size:27vw}#fecha{font-size:3.6vw;margin-top:3vh}#frase{font-size:2.8vw;margin-top:2.5vh;max-width:70vw}#aviso{display:none}}
+@media (orientation:landscape){#hora{font-size:27vw}#fecha{font-size:3.6vw;margin-top:3vh}#frase{font-size:2.8vw;margin-top:2.5vh;max-width:70vw}#cita{font-size:2.2vw;margin-top:1.5vh;max-width:75vw}#aviso{display:none}}
 @media (orientation:portrait){#hora{font-size:24vw}}
 </style>
 <div id="app">
   <div id="hora"><span id="hm">--<span class="sep">:</span>--</span><span id="lado"><span id="ampm"></span><span id="seg"></span></span></div>
   <div id="fecha"></div>
   <div id="frase"></div>
+  <div id="cita"><span id="ctxt"></span> <b id="cref"></b></div>
 </div>
 <p id="aviso">Gira el teléfono para verlo grande · Toca para cambiar el color · Mantén presionado para 12/24 h</p>
 <script>
@@ -50,6 +53,7 @@ window.onerror=function(msg,src,line){var a=document.getElementById('aviso');if(
   var dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   var meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var frases=["Cada pedalada cuenta, aunque nadie la vea.", "Que tu trabajo hable por ti.", "Tu familia es tu razón; tu esfuerzo, el ejemplo.", "Las subidas se acaban; el orgullo de haberlas hecho, no.", "Lo que construyes hoy sirve a tu comunidad mañana.", "El mejor regalo es tu tiempo.", "Cadencia constante, mente tranquila.", "Las grandes obras se hacen ladrillo a ladrillo.", "Hoy alguien en casa aprende de tu ejemplo.", "Hoy rueda a tu ritmo, pero rueda.", "Planifica con cabeza, ejecuta con corazón.", "Juega, ríe y comparte: eso también es éxito.", "El viento en contra también te hace más fuerte.", "Un buen plano ahorra cien problemas.", "Llega a casa con tiempo y con ganas.", "Los kilómetros de hoy son la fuerza de mañana.", "Hazlo bien aunque nadie lo revise.", "Los momentos simples en familia son los más grandes.", "No mires la cima: mira el siguiente pedalazo.", "Cada proyecto terminado abre la puerta al siguiente.", "Un abrazo a tiempo vale más que mil palabras.", "Recuperar también es entrenar.", "Mide dos veces, corta una.", "Trabaja duro, pero no olvides para quién lo haces.", "La bici no miente: lo que entrenas, se nota.", "Los problemas difíciles son oportunidades de aprender.", "Escucha a tu hija: sus ideas también construyen el mundo.", "Un buen día empieza con las piernas en movimiento.", "Un día productivo empieza con una lista clara.", "La paciencia en casa se aprende todos los días.", "Pedalea con la cabeza y termina con el corazón.", "La calidad está en los detalles.", "Celebra los pequeños logros de los tuyos.", "Cada salida suma, aunque sea corta.", "Servir a tu ciudad también es construir futuro.", "Comer juntos es una forma de cuidarse.", "Las piernas se cansan; la voluntad decide.", "Lo sencillo bien hecho siempre impresiona.", "Tu familia no necesita perfección, necesita presencia.", "Disfruta el camino: la meta llega sola.", "Enfócate en lo importante; lo urgente puede esperar un poco.", "Hoy di gracias a quienes te acompañan.", "El rodillo también forja campeones.", "Termina lo que empiezas: ahí está la diferencia.", "Las raíces fuertes sostienen el árbol en la tormenta.", "Sube despacio si hace falta, pero sube.", "Escucha a tu equipo: juntos se llega más lejos.", "Lo que siembras en casa florece toda la vida.", "Hoy, un kilómetro más que ayer.", "Cada solución empieza con una buena pregunta.", "Un buen día termina con risas en familia.", "Hidrátate, respira y sigue rodando.", "El trabajo constante vence al talento sin esfuerzo.", "Sé el padre que te hubiera gustado ver.", "Los grandes fondos se hacen pedalada a pedalada.", "Hoy deja algo mejor de lo que lo encontraste.", "El hogar se construye con cariño, no con cemento.", "En la bici, como en la vida: equilibrio y avance.", "La paciencia y el método convierten lo difícil en rutina.", "Cuida a los tuyos y ellos te cuidarán."];
+  var citas=[["Vengan a mí todos los que están cansados y agobiados, y yo los aliviaré.", "Mt 11,28"], ["Yo soy el camino, la verdad y la vida.", "Jn 14,6"], ["Yo estoy con ustedes todos los días, hasta el fin del mundo.", "Mt 28,20"], ["Ámense unos a otros como yo los he amado.", "Jn 15,12"], ["Bienaventurados los que trabajan por la paz, porque serán llamados hijos de Dios.", "Mt 5,9"], ["Pidan y se les dará; busquen y encontrarán; llamen y se les abrirá.", "Mt 7,7"], ["La paz les dejo, mi paz les doy. No se turbe su corazón.", "Jn 14,27"], ["Ustedes son la luz del mundo.", "Mt 5,14"], ["Para Dios nada es imposible.", "Lc 1,37"], ["Yo soy la luz del mundo; el que me sigue no camina en tinieblas.", "Jn 8,12"], ["Busquen primero el Reino de Dios y su justicia, y todo lo demás vendrá por añadidura.", "Mt 6,33"], ["No se preocupen por el mañana; cada día tiene bastante con su propio afán.", "Mt 6,34"], ["Sean misericordiosos, como su Padre es misericordioso.", "Lc 6,36"], ["Yo soy el buen pastor; el buen pastor da la vida por sus ovejas.", "Jn 10,11"], ["Traten a los demás como quieren que ellos los traten a ustedes.", "Lc 6,31"], ["Dejen que los niños vengan a mí; de los que son como ellos es el Reino de Dios.", "Mc 10,14"], ["Todo es posible para el que cree.", "Mc 9,23"], ["Yo soy el pan de vida; el que viene a mí no tendrá hambre.", "Jn 6,35"], ["Donde están dos o tres reunidos en mi nombre, allí estoy yo en medio de ellos.", "Mt 18,20"], ["Bienaventurados los limpios de corazón, porque verán a Dios.", "Mt 5,8"], ["Tanto amó Dios al mundo que entregó a su Hijo único.", "Jn 3,16"], ["Mi alma glorifica al Señor y mi espíritu se alegra en Dios, mi salvador.", "Lc 1,46-47"], ["Hágase en mí según tu palabra.", "Lc 1,38"], ["Yo soy la vid, ustedes los sarmientos; el que permanece en mí da mucho fruto.", "Jn 15,5"], ["Amarás al Señor tu Dios con todo tu corazón, y a tu prójimo como a ti mismo.", "Mt 22,37-39"], ["No tengan miedo; ustedes valen más que muchos pajarillos.", "Mt 10,31"], ["El que quiera ser el primero, que sea el servidor de todos.", "Mc 9,35"], ["Yo soy la resurrección y la vida.", "Jn 11,25"], ["Den y se les dará; con la medida con que midan, serán medidos.", "Lc 6,38"], ["Bienaventurados los mansos, porque heredarán la tierra.", "Mt 5,5"], ["Señor, auméntanos la fe.", "Lc 17,5"], ["El que es fiel en lo poco, también es fiel en lo mucho.", "Lc 16,10"], ["Ánimo, soy yo; no tengan miedo.", "Mt 14,27"], ["Conocerán la verdad, y la verdad los hará libres.", "Jn 8,32"], ["Tengan fe en Dios.", "Mc 11,22"], ["Perdona nuestras ofensas, como también nosotros perdonamos a los que nos ofenden.", "Mt 6,12"], ["Bienaventurados los misericordiosos, porque alcanzarán misericordia.", "Mt 5,7"], ["Lo que hicieron a uno de estos más pequeños, a mí me lo hicieron.", "Mt 25,40"], ["Hagan lo que él les diga.", "Jn 2,5"], ["Permanezcan en mi amor.", "Jn 15,9"]];
   var t=0,h24=false;
   try{t=parseInt(localStorage.getItem('reloj_tema'),10)||0;h24=localStorage.getItem('reloj_24')==='1';}catch(e){}
   function $(id){return document.getElementById(id);}
@@ -58,7 +62,7 @@ window.onerror=function(msg,src,line){var a=document.getElementById('aviso');if(
     // La frase cambia todos los días a las 6:00 a. m.
     var x=new Date(d.getTime()-6*3600000);
     var n=Math.floor(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000);
-    return frases[n%frases.length];
+    return n;
   }
   function aplicarTema(){document.body.className=temas[t%temas.length];}
   function tick(){
@@ -70,7 +74,7 @@ window.onerror=function(msg,src,line){var a=document.getElementById('aviso');if(
     $('seg').textContent=p2(s);
     var dn=dias[d.getDay()];
     $('fecha').textContent=dn.charAt(0).toUpperCase()+dn.slice(1)+', '+d.getDate()+' de '+meses[d.getMonth()];
-    var f=frase(d);if($('frase').textContent!==f)$('frase').textContent=f;
+    var nd=frase(d),f=frases[nd%frases.length],c=citas[nd%citas.length];if($('frase').textContent!==f){$('frase').textContent=f;$('ctxt').textContent='«'+c[0]+'»';$('cref').textContent=c[1];}
     setTimeout(tick,1000-d.getMilliseconds()+5);
   }
   setInterval(function(){var x=Math.round(Math.random()*16-8),y=Math.round(Math.random()*12-6);$('app').style.transform='translate('+x+'px,'+y+'px)';},60000);
