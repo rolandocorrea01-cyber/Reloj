@@ -33,6 +33,11 @@ body.verde{--ink:#3cff8a;--dim:#1c7a42;--acc:#fff}
 #frase{margin:3vh auto 0;max-width:80vw;text-align:center;font-size:4.2vw;font-weight:600;line-height:1.3;color:var(--ink);opacity:.85;text-wrap:balance}
 #cita{margin:2vh auto 0;max-width:80vw;text-align:center;font-size:3.6vw;font-style:italic;line-height:1.3;color:var(--dim)}
 #cita b{font-style:normal;font-weight:600;white-space:nowrap}
+#apagar{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:48px;height:48px;border:0;border-radius:50%;background:transparent;color:var(--dim);opacity:.6;display:flex;align-items:center;justify-content:center;padding:0;z-index:5}
+#apagar svg{width:26px;height:26px}
+#negro{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;z-index:10;display:none}
+#negro.on{display:block}
+#negro p{position:absolute;left:0;right:0;bottom:24px;text-align:center;color:#222;font-size:13px;margin:0}
 #aviso{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;color:var(--dim);font-size:15px;padding:0 16px}
 @media (orientation:landscape){#hora{font-size:min(27vw,44vh)}#fecha{font-size:min(3.6vw,6.5vh);margin-top:2vh}#frase{font-size:min(2.8vw,5vh);margin-top:1.5vh;max-width:75vw}#cita{font-size:min(2.2vw,4vh);margin-top:1vh;max-width:75vw}#aviso{display:none}}
 @media (orientation:portrait){#hora{font-size:24vw}}
@@ -43,7 +48,9 @@ body.verde{--ink:#3cff8a;--dim:#1c7a42;--acc:#fff}
   <div id="frase"></div>
   <div id="cita"><span id="ctxt"></span> <b id="cref"></b></div>
 </div>
-<p id="aviso">Gira el teléfono para verlo grande · Toca para cambiar el color · Mantén presionado para 12/24 h</p>
+<p id="aviso">Gira el teléfono para verlo grande · Toca para cambiar el color · Mantén presionado para 12/24 h · Luna para apagar</p>
+<button id="apagar" type="button" aria-label="Apagar pantalla"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a8.5 8.5 0 1 0 10.9 10.9z"/></svg></button>
+<div id="negro"><p>Toca para encender</p></div>
 <script>
 window.onerror=function(msg,src,line){var a=document.getElementById('aviso');if(a){a.style.display='block';a.style.color='#ff6f59';a.textContent='Error: '+msg+' (línea '+line+')';}};
 </script>
@@ -79,9 +86,15 @@ window.onerror=function(msg,src,line){var a=document.getElementById('aviso');if(
   }
   setInterval(function(){var x=Math.round(Math.random()*16-8),y=Math.round(Math.random()*12-6);$('app').style.transform='translate('+x+'px,'+y+'px)';},60000);
   var pulsado=null,largo=false;
-  document.addEventListener('touchstart',function(){largo=false;pulsado=setTimeout(function(){largo=true;h24=!h24;try{localStorage.setItem('reloj_24',h24?'1':'0');}catch(e){}},600);},false);
+  document.addEventListener('touchstart',function(){if(apagado)return;largo=false;pulsado=setTimeout(function(){largo=true;h24=!h24;try{localStorage.setItem('reloj_24',h24?'1':'0');}catch(e){}},600);},false);
   document.addEventListener('touchend',function(){clearTimeout(pulsado);},false);
   document.addEventListener('click',function(){if(largo){largo=false;return;}t=(t+1)%temas.length;aplicarTema();try{localStorage.setItem('reloj_tema',String(t));}catch(e){}},false);
+  var apagado=false;
+  function apagar(on){apagado=on;$('negro').className=on?'on':'';}
+  $('apagar').addEventListener('click',function(e){e.stopPropagation();apagar(true);},false);
+  $('negro').addEventListener('click',function(e){e.stopPropagation();largo=false;apagar(false);},false);
+  // Se enciende solo a las 6:00 a. m.
+  setInterval(function(){var d=new Date();if(apagado&&d.getHours()===6&&d.getMinutes()===0)apagar(false);},20000);
   aplicarTema();tick();
 })();
 </script>
